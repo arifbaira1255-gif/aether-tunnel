@@ -66,8 +66,6 @@ val Cyan       = Aurora
 val CyanDeep   = AuroraDeep
 val Mint       = Emerald
 val MintDeep   = EmeraldDeep
-val Violet     = Sky
-val Indigo     = Sky
 
 // ---- Gradients -------------------------------------------------------------
 val BrandGradient     = listOf(Aurora, Emerald)
