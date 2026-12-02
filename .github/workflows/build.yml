@@ -34,14 +34,18 @@ jobs:
       # Android NDK has to be present. The stock WireGuard AAR ships a prebuilt
       # library that cannot set WARP's reserved bytes, which is why the tunnel used to
       # connect and then carry no traffic.
-      - name: Set up Android NDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install NDK
+      - name: Install Android NDK
         run: |
-          yes | sdkmanager --install "ndk;26.1.10909125" > /dev/null 2>&1 || true
+          set -e
+          # The runner image already ships the Android SDK; only the NDK is missing.
+          SDKMANAGER=$(find "$ANDROID_HOME" -name sdkmanager -type f | head -1)
+          echo "sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --install "ndk;26.1.10909125" > /tmp/ndk.log 2>&1 || {
+            echo "--- sdkmanager output ---"; tail -30 /tmp/ndk.log; exit 1; }
           echo "NDK_HOME=$ANDROID_HOME/ndk/26.1.10909125" >> $GITHUB_ENV
-          ls "$ANDROID_HOME/ndk" || true
+          ls "$ANDROID_HOME/ndk"
+          test -f "$ANDROID_HOME/ndk/26.1.10909125/source.properties"
+          echo "OK: NDK installed"
 
       - name: Fetch Inter fonts
         run: |
