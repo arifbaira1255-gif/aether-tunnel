@@ -5,6 +5,11 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+# Creating a release needs write access to the repo's contents. Without this the
+# default token is read-only and `gh release create` fails with exit 1.
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
