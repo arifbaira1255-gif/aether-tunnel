@@ -140,12 +140,16 @@ object FailoverEngine {
         disconnect: () -> Unit,
         verify: (() -> Verify)? = null,
         maxAttempts: Int = 40,
-        budgetMs: Long = 75_000,
+        budgetMs: Long = 100_000,
         latencies: Map<String, Long> = emptyMap(),
         onAttempt: ((Attempt) -> Unit)? = null
     ): Outcome {
         val startedAt = System.currentTimeMillis()
         val attempts = ArrayList<Attempt>()
+        // The queue is address-first, so the first eight entries are one address across
+        // all eight ports. A carrier that blocks UDP 2408 is therefore discovered in
+        // seconds and the working port is found on the same address, instead of the
+        // budget being spent on 40 addresses that all fail on the same blocked port.
         val queue = candidates(preferred, latencies = latencies).take(maxAttempts)
         val mtus = mtuLadder(lastGoodMtu, config.autoMtu, fixedMtu)
 

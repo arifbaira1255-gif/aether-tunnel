@@ -4,6 +4,12 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Android 14 requires every foreground service to declare a type. The status
+         notification is a "special use" service: it reports the state of a tunnel the
+         user started and keeps the process alive while it runs. specialUse is the
+         correct type here (it is not a Bluetooth/USB device link), and it needs no
+         extra runtime permission. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
@@ -25,6 +31,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- The ongoing status notification. It does no networking; the tunnel itself is
+             the WireGuard VpnService declared by the library's own manifest. -->
+        <service
+            android:name=".service.TunnelStatusService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the VPN session status notification visible while the tunnel is connected." />
+        </service>
 
         <!-- The WireGuard library ships its own VpnService (GoBackend$VpnService)
              and declares it in its own manifest, so no service entry is needed here. -->

@@ -27,10 +27,10 @@ import java.net.InetAddress
  *
  * The tunnel is the WireGuard project's Go userspace implementation running inside
  * Android's VpnService (GoBackend). Nothing here is simulated: when [connect] returns
- * normally, the device's traffic is being routed through the peer.
+ * normally the device's traffic is routed through the peer.
  *
  * Encryption is WireGuard's own: Curve25519 key agreement, ChaCha20-Poly1305 data
- * channel, BLAKE2s hashing, fresh ephemeral keypair per handshake, 2-minute rekey.
+ * channel, BLAKE2s hashing, a fresh ephemeral keypair per handshake, 2-minute rekey.
  */
 object TunnelController {
 
@@ -71,7 +71,15 @@ object TunnelController {
         }
     }.also { tunnel = it }
 
-    /** Builds the WireGuard Config from our profile. */
+    /**
+     * Builds the WireGuard Config from our profile.
+     *
+     * Two details that decide whether the tunnel actually carries traffic:
+     *  - the v6 address is only added when ::/0 is routed, because an address without a
+     *    route makes Android prefer IPv6 for DNS and then blackhole it;
+     *  - a DNS server that cannot be parsed is skipped rather than throwing, so one bad
+     *    preset cannot stop the tunnel from coming up.
+     */
     private fun buildConfig(profile: TunnelProfile): Config {
         val keyPair = KeyPair(Key.fromBase64(profile.privateKey))
 
@@ -79,12 +87,25 @@ object TunnelController {
             .setKeyPair(keyPair)
             .addAddress(InetNetwork.parse(profile.addressV4))
             .setMtu(profile.mtu)
-        // Only add the v6 address when v6 is actually routed. Adding an address without
-        // routing it makes Android prefer IPv6 for DNS and then blackhole it.
-        if (profile.allowedIps.any { it.contains(":") }) {
-            profile.addressV6?.let { ifaceBuilder.addAddress(InetNetwork.parse(it)) }
+
+        val routesV6 = profile.allowedIps.any { it.contains(":") }
+        if (routesV6) {
+            profile.addressV6?.let { runCatching { ifaceBuilder.addAddress(InetNetwork.parse(it)) } }
         }
-        profile.dns.forEach { ifaceBuilder.addDnsServer(InetAddress.getByName(it)) }
+
+        var dnsAdded = 0
+        profile.dns.forEach { server ->
+            runCatching {
+                ifaceBuilder.addDnsServer(InetAddress.getByName(server))
+                dnsAdded++
+            }
+        }
+        // A tunnel with no DNS at all resolves nothing, which looks exactly like a dead
+        // tunnel. Fall back to Cloudflare's resolver rather than shipping zero servers.
+        if (dnsAdded == 0) {
+            runCatching { ifaceBuilder.addDnsServer(InetAddress.getByName("1.1.1.1")) }
+            runCatching { ifaceBuilder.addDnsServer(InetAddress.getByName("1.0.0.1")) }
+        }
         val iface = ifaceBuilder.build()
 
         val peerBuilder = Peer.Builder()
@@ -192,13 +213,8 @@ object TunnelController {
     /**
      * Waits until the peer has completed a handshake, or the timeout expires.
      *
-     * A completed handshake is the strongest proof that the key exchange worked end to
-     * end. But it is not the ONLY proof, and treating it as one was a bug: the backend's
-     * statistics refresh on a timer, so `peers()` can be empty for a second or two after
-     * a perfectly good handshake. Waiting only for the handshake field therefore reported
-     * "no handshake" on tunnels that were working.
-     *
-     * So this accepts EITHER signal:
+     * Accepts EITHER signal, because the backend's statistics refresh on a timer and
+     * `peers()` can be empty for a second or two after a perfectly good handshake:
      *   - a handshake timestamp within the last 20 seconds, or
      *   - any byte moving in either direction (a peer that has not handshaked cannot
      *     send or receive a single byte, so movement is proof the handshake completed).
@@ -219,7 +235,6 @@ object TunnelController {
                     firstRx = rx
                     firstTx = tx
                 } else if (rx > firstRx || tx > firstTx) {
-                    // Bytes moved: the handshake must have completed.
                     return true
                 }
             }
@@ -231,10 +246,9 @@ object TunnelController {
     /**
      * True when the tunnel claims to be up but is not actually carrying traffic.
      *
-     * Two independent signals, because either alone gives false positives:
-     *  - the peer's handshake is older than [staleHandshakeMs] (WireGuard rekeys every
-     *    2 minutes, so a live peer is never that stale), or
-     *  - the tunnel has been up past the grace period and not a single byte has moved.
+     * handshakeAgeMs is -1 when the backend has not reported a peer yet. That is
+     * "unknown", not "stale" - treating it as stale would tear down a perfectly good
+     * tunnel on the first poll after connect.
      */
     fun looksStalled(
         idleMs: Long = 45_000,
@@ -243,11 +257,6 @@ object TunnelController {
         if (_state.value != TunnelState.CONNECTED) return false
         val s = _stats.value
         val upFor = if (connectedAt > 0) System.currentTimeMillis() - connectedAt else 0L
-
-        // handshakeAgeMs is -1 when the backend has not reported a peer yet. That is
-        // "unknown", not "stale" - treating it as stale would tear down a perfectly good
-        // tunnel on the first poll after connect, which is exactly the reconnect loop
-        // users describe as "it connects then immediately drops".
         if (s.handshakeAgeMs >= 0 && s.handshakeAgeMs > staleHandshakeMs) return true
         if (s.rxBytes + s.txBytes == 0L && upFor > idleMs) return true
         return false

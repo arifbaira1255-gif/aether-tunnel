@@ -97,8 +97,12 @@ object ConnectivityVerifier {
             readTimeout = timeoutMs
             instanceFollowRedirects = false
             useCaches = false
-            setRequestProperty("User-Agent", "AetherTunnel/1.5")
+            setRequestProperty("User-Agent", "AetherTunnel/1.6")
             setRequestProperty("Cache-Control", "no-cache")
+            // A pooled connection opened BEFORE the tunnel came up would be reused and
+            // would answer from the old route, making a dead tunnel look alive. Closing
+            // every connection forces a fresh socket through the tunnel.
+            setRequestProperty("Connection", "close")
         }
         return try {
             val code = conn.responseCode

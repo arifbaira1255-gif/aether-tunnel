@@ -488,7 +488,17 @@ object TransportCatalog {
      * the safe floor for carrier-grade NAT and PPPoE links. Trying them in order is what
      * makes a connection survive a network that silently drops large packets.
      */
-    val mtuLadder: List<Int> = listOf(1420, 1380, 1280, 1240, 1200)
+    /**
+     * The MTU ladder, walked top to bottom.
+     *
+     * 1280 comes FIRST on purpose. It is the IPv6 minimum MTU, so every path on the
+     * internet is required to carry it, and it is what Cloudflare's own WARP client uses.
+     * Starting at 1420 means the first attempt on a mobile network that silently drops
+     * large packets completes the handshake and then stalls - which reads to the user as
+     * "connected but nothing loads". Starting at 1280 gets a working tunnel on the first
+     * try, and the larger values are only tried if 1280 somehow fails.
+     */
+    val mtuLadder: List<Int> = listOf(1280, 1420, 1380, 1240, 1200)
 
     // ---- DNS presets -------------------------------------------------------
 

@@ -18,10 +18,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material.icons.rounded.Verified
@@ -57,15 +57,14 @@ import com.aether.vpn.ui.components.formatBytes
 import com.aether.vpn.ui.components.formatDuration
 import com.aether.vpn.ui.components.formatRateParts
 import com.aether.vpn.ui.theme.Amber
-import com.aether.vpn.ui.theme.Cyan
-import com.aether.vpn.ui.theme.Indigo
-import com.aether.vpn.ui.theme.Mint
+import com.aether.vpn.ui.theme.Aurora
+import com.aether.vpn.ui.theme.Emerald
 import com.aether.vpn.ui.theme.Rose
+import com.aether.vpn.ui.theme.Sky
 import com.aether.vpn.ui.theme.TextFaint
 import com.aether.vpn.ui.theme.TextPrimary
 import com.aether.vpn.ui.theme.TextSecondary
 import com.aether.vpn.ui.theme.TextTertiary
-import com.aether.vpn.ui.theme.Violet
 import kotlinx.coroutines.delay
 
 @Composable
@@ -94,7 +93,7 @@ fun ConnectScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
     ) {
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
 
         // ---- Brand bar -----------------------------------------------------
         Row(
@@ -105,31 +104,31 @@ fun ConnectScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier
-                        .size(30.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Brush.linearGradient(listOf(Cyan, Indigo, Violet))),
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(11.dp))
+                        .background(Brush.linearGradient(listOf(Aurora, Emerald))),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Rounded.Shield, null,
-                        tint = Color(0xFF05060D),
-                        modifier = Modifier.size(17.dp)
+                        tint = Color(0xFF04060A),
+                        modifier = Modifier.size(18.dp)
                     )
                 }
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(11.dp))
                 Column {
                     Text(
                         "AETHER",
                         style = MaterialTheme.typography.labelSmall,
                         color = TextPrimary,
-                        letterSpacing = 2.6.sp
+                        letterSpacing = 3.0.sp
                     )
                     Text(
-                        "TUNNEL",
+                        "SECURE TUNNEL",
                         style = MaterialTheme.typography.labelSmall,
                         color = TextFaint,
-                        letterSpacing = 2.6.sp,
-                        fontSize = 8.sp
+                        letterSpacing = 1.6.sp,
+                        fontSize = 7.5.sp
                     )
                 }
             }
@@ -141,7 +140,7 @@ fun ConnectScreen(
                     else -> "Unprotected"
                 },
                 color = when {
-                    connected -> Mint
+                    connected -> Emerald
                     connecting -> Amber
                     app.state == TunnelState.ERROR -> Rose
                     else -> TextSecondary
@@ -150,7 +149,7 @@ fun ConnectScreen(
             )
         }
 
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(26.dp))
 
         // ---- Hero status ---------------------------------------------------
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -164,11 +163,11 @@ fun ConnectScreen(
                 style = MaterialTheme.typography.headlineLarge,
                 color = TextPrimary
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(7.dp))
             Text(
                 when {
                     connected -> "Traffic is encrypted end to end"
-                    connecting -> app.failoverNote ?: "Negotiating the tunnel…"
+                    connecting -> app.failoverNote ?: "Negotiating the tunnel\u2026"
                     app.state == TunnelState.ERROR -> "Tap to try again"
                     else -> "One tap to encrypt everything"
                 },
@@ -177,7 +176,7 @@ fun ConnectScreen(
             )
         }
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(22.dp))
 
         // ---- Signature connect button --------------------------------------
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -187,34 +186,30 @@ fun ConnectScreen(
             )
         }
 
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(20.dp))
 
         // ---- Session timer -------------------------------------------------
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 formatDuration(elapsed),
                 style = MaterialTheme.typography.displayLarge,
-                color = if (connected) Mint else TextPrimary
+                color = if (connected) Emerald else TextPrimary
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(5.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (connected && app.trafficVerified) {
-                    Icon(
-                        Icons.Rounded.Verified, null,
-                        tint = Mint,
-                        modifier = Modifier.size(13.dp)
-                    )
+                    Icon(Icons.Rounded.Verified, null, tint = Emerald, modifier = Modifier.size(13.dp))
                     Spacer(Modifier.width(5.dp))
                     Text(
-                        "Traffic verified · ${app.verifiedLatencyMs} ms",
+                        "Traffic verified \u00b7 ${app.verifiedLatencyMs} ms",
                         style = MaterialTheme.typography.labelMedium,
-                        color = Mint.copy(alpha = 0.9f)
+                        color = Emerald.copy(alpha = 0.92f)
                     )
                 } else {
                     Text(
                         when {
                             connected -> "Encrypted session"
-                            connecting -> "Finding the best server…"
+                            connecting -> "Finding the best server\u2026"
                             else -> "Ready when you are"
                         },
                         style = MaterialTheme.typography.labelMedium,
@@ -224,12 +219,12 @@ fun ConnectScreen(
             }
         }
 
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(24.dp))
 
         // ---- Live throughput -----------------------------------------------
         GradientBorderCard(
             Modifier.fillMaxWidth(),
-            colors = if (connected) listOf(Mint, Cyan) else listOf(Cyan, Violet)
+            colors = if (connected) listOf(Emerald, Aurora) else listOf(Aurora, Sky)
         ) {
             Column(Modifier.padding(18.dp)) {
                 Row(
@@ -237,7 +232,7 @@ fun ConnectScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SectionLabel("Live speed", accent = if (connected) Mint else Cyan)
+                    SectionLabel("Live speed", accent = if (connected) Emerald else Aurora)
                     Text(
                         if (connected) "1s samples" else "idle",
                         style = MaterialTheme.typography.labelMedium,
@@ -247,16 +242,13 @@ fun ConnectScreen(
 
                 Spacer(Modifier.height(16.dp))
 
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     RateReadout(
-                        icon = { Icon(Icons.Rounded.Download, null, tint = Cyan, modifier = Modifier.size(15.dp)) },
+                        icon = { Icon(Icons.Rounded.Download, null, tint = Aurora, modifier = Modifier.size(15.dp)) },
                         label = "Download",
                         bps = app.stats.downBps,
                         total = formatBytes(app.stats.rxBytes),
-                        color = Cyan
+                        color = Aurora
                     )
                     Box(
                         Modifier
@@ -265,11 +257,11 @@ fun ConnectScreen(
                             .background(Color.White.copy(alpha = 0.06f))
                     )
                     RateReadout(
-                        icon = { Icon(Icons.Rounded.Upload, null, tint = Violet, modifier = Modifier.size(15.dp)) },
+                        icon = { Icon(Icons.Rounded.Upload, null, tint = Sky, modifier = Modifier.size(15.dp)) },
                         label = "Upload",
                         bps = app.stats.upBps,
                         total = formatBytes(app.stats.txBytes),
-                        color = Violet,
+                        color = Sky,
                         alignEnd = true
                     )
                 }
@@ -282,27 +274,24 @@ fun ConnectScreen(
                     active = connected,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(72.dp)
+                        .height(74.dp)
                 )
 
                 if (!connected) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(9.dp))
                     Text(
                         "The graph fills with real samples once the tunnel is up.",
                         style = MaterialTheme.typography.labelMedium,
                         color = TextFaint
                     )
                 } else {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(11.dp))
                     HairlineDivider()
-                    Spacer(Modifier.height(10.dp))
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        PeakStat("Peak down", app.stats.peakDownBps, Cyan)
-                        PeakStat("Peak up", app.stats.peakUpBps, Violet)
-                        PeakStat("Total", app.stats.rxBytes + app.stats.txBytes, Mint, isBytes = true)
+                    Spacer(Modifier.height(11.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        PeakStat("Peak down", app.stats.peakDownBps, Aurora)
+                        PeakStat("Peak up", app.stats.peakUpBps, Sky)
+                        PeakStat("Total", app.stats.rxBytes + app.stats.txBytes, Emerald, isBytes = true)
                     }
                 }
             }
@@ -311,12 +300,11 @@ fun ConnectScreen(
         Spacer(Modifier.height(12.dp))
 
         // ---- Current server -------------------------------------------------
-        val profile = app.activeProfile ?: app.currentProfile()
         GlassCard(
             Modifier
                 .fillMaxWidth()
                 .clickableNoRipple(onOpenServers),
-            accent = Cyan
+            accent = Aurora
         ) {
             Row(
                 Modifier
@@ -326,21 +314,17 @@ fun ConnectScreen(
             ) {
                 Box(
                     Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Brush.linearGradient(listOf(Cyan.copy(alpha = 0.20f), Violet.copy(alpha = 0.16f))))
-                        .border(1.dp, Cyan.copy(alpha = 0.22f), RoundedCornerShape(14.dp)),
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(15.dp))
+                        .background(Brush.linearGradient(listOf(Aurora.copy(alpha = 0.20f), Emerald.copy(alpha = 0.14f))))
+                        .border(1.dp, Aurora.copy(alpha = 0.22f), RoundedCornerShape(15.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Rounded.Bolt, null, tint = Cyan, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Rounded.Public, null, tint = Aurora, modifier = Modifier.size(21.dp))
                 }
-                Spacer(Modifier.width(13.dp))
+                Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        "Current server",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = TextTertiary
-                    )
+                    Text("Current server", style = MaterialTheme.typography.labelSmall, color = TextTertiary)
                     Spacer(Modifier.height(4.dp))
                     Text(
                         app.activeServerTitle(),
@@ -349,16 +333,12 @@ fun ConnectScreen(
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        "WireGuard · ChaCha20-Poly1305",
+                        "Encrypted \u00b7 WireGuard",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextFaint
                     )
                 }
-                Icon(
-                    Icons.Rounded.ChevronRight, null,
-                    tint = TextTertiary,
-                    modifier = Modifier.size(20.dp)
-                )
+                Icon(Icons.Rounded.ChevronRight, null, tint = TextTertiary, modifier = Modifier.size(20.dp))
             }
         }
 
@@ -367,16 +347,16 @@ fun ConnectScreen(
         // ---- Protection summary ---------------------------------------------
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                SectionLabel("Your protection", accent = Violet)
-                Spacer(Modifier.height(12.dp))
+                SectionLabel("Your protection", accent = Emerald)
+                Spacer(Modifier.height(13.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     MiniStat("Encryption", "ChaCha20")
                     MiniStat("Protocol", "WireGuard")
                     MiniStat("Handshake", "Curve25519")
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(13.dp))
                 HairlineDivider()
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(13.dp))
                 Text(
                     "The app keeps the tunnel in a working configuration for you \u2014 " +
                         "no setup required. Just pick a server and connect.",
@@ -386,26 +366,17 @@ fun ConnectScreen(
             }
         }
 
-        // ---- Error / progress ----------------------------------------------
+        // ---- Error / progress ------------------------------------------------
         if (app.state == TunnelState.ERROR && app.error != null) {
             Spacer(Modifier.height(12.dp))
             GlassCard(Modifier.fillMaxWidth(), accent = Rose) {
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(Rose)
-                        )
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(Rose))
                         Spacer(Modifier.width(8.dp))
-                        Text(
-                            "Couldn't connect",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = Rose
-                        )
+                        Text("Couldn't connect", style = MaterialTheme.typography.titleMedium, color = Rose)
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(9.dp))
                     // Plain language, no jargon: what happened, in one sentence.
                     Text(
                         app.error ?: "",
@@ -424,11 +395,7 @@ fun ConnectScreen(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            Icons.Rounded.BugReport, null,
-                            tint = TextSecondary,
-                            modifier = Modifier.size(16.dp)
-                        )
+                        Icon(Icons.Rounded.BugReport, null, tint = TextSecondary, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(7.dp))
                         Text(
                             "Troubleshoot",
@@ -459,11 +426,8 @@ fun ConnectScreen(
                         )
                     }
                     Spacer(Modifier.height(10.dp))
-                    // Progress, in the user's terms: never an address, never an MTU.
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
+                    // Progress in the user's terms: never an address, never an MTU.
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(
                             "Checking the connection",
                             style = MaterialTheme.typography.labelMedium,
@@ -479,18 +443,14 @@ fun ConnectScreen(
             }
         }
 
-        Spacer(Modifier.height(26.dp))
+        Spacer(Modifier.height(28.dp))
     }
 }
 
 @Composable
 private fun PeakStat(label: String, value: Long, color: Color, isBytes: Boolean = false) {
     Column {
-        Text(
-            label.uppercase(),
-            style = MaterialTheme.typography.labelSmall,
-            color = TextFaint
-        )
+        Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = TextFaint)
         Spacer(Modifier.height(4.dp))
         Text(
             if (isBytes) formatBytes(value) else formatRateParts(value).let { "${it.first} ${it.second}" },
@@ -504,11 +464,7 @@ private fun PeakStat(label: String, value: Long, color: Color, isBytes: Boolean 
 @Composable
 private fun MiniStat(label: String, value: String) {
     Column {
-        Text(
-            label.uppercase(),
-            style = MaterialTheme.typography.labelSmall,
-            color = TextFaint
-        )
+        Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = TextFaint)
         Spacer(Modifier.height(4.dp))
         Text(
             value,
@@ -536,11 +492,7 @@ private fun RateReadout(
         Row(verticalAlignment = Alignment.CenterVertically) {
             icon()
             Spacer(Modifier.width(6.dp))
-            Text(
-                label.uppercase(),
-                style = MaterialTheme.typography.labelSmall,
-                color = TextTertiary
-            )
+            Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = TextTertiary)
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.Bottom) {
@@ -559,10 +511,6 @@ private fun RateReadout(
             )
         }
         Spacer(Modifier.height(2.dp))
-        Text(
-            total,
-            style = MaterialTheme.typography.bodySmall,
-            color = TextSecondary
-        )
+        Text(total, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
     }
 }

@@ -23,7 +23,7 @@ import com.aether.vpn.net.FailoverEngine
 import com.aether.vpn.net.TunnelProbe
 import com.aether.vpn.net.WarpApi
 import com.aether.vpn.service.TunnelController
-import com.aether.vpn.service.TunnelNotification
+import com.aether.vpn.service.TunnelStatusService
 import com.aether.vpn.store.AppStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -110,7 +110,7 @@ class AppState(private val context: Context) {
         registration = store.registration()
         sessions.addAll(store.sessions())
         favourites.addAll(store.favourites())
-        TunnelNotification.ensureChannel(context)
+        TunnelStatusService.ensureChannel(context)
     }
 
     fun endpoints(): List<Endpoint> = TransportCatalog.endpoints
@@ -296,10 +296,32 @@ class AppState(private val context: Context) {
         }
     }
 
+    /**
+     * True when this device actually has a global IPv6 address.
+     *
+     * Routing ::/0 over a tunnel whose v6 path is broken is the single most common cause
+     * of "connected but nothing loads", so v6 is only routed when the device can use it.
+     */
+    private fun deviceHasIpv6(): Boolean = runCatching {
+        java.net.NetworkInterface.getNetworkInterfaces().toList()
+            .asSequence()
+            .filter { it.isUp && !it.isLoopback }
+            .flatMap { it.inetAddresses.toList().asSequence() }
+            .any { addr ->
+                addr is java.net.Inet6Address &&
+                    !addr.isLoopbackAddress &&
+                    !addr.isLinkLocalAddress &&
+                    !addr.isAnyLocalAddress
+            }
+    }.getOrElse { false }
+
     fun currentProfile(): TunnelProfile? {
         val reg = registration ?: return null
         val endpoint = store.selectedEndpoint() ?: TransportCatalog.endpoints.first()
-        val base = WarpApi.profileFrom(reg, endpoint, transport, store.mtu)
+        val base = WarpApi.profileFrom(
+            reg, endpoint, transport, store.mtu,
+            routeIpv6 = transport.routeIpv6 && deviceHasIpv6()
+        )
         return store.applyPreferences(base).namedFor(selectedLocation())
     }
 
@@ -313,6 +335,12 @@ class AppState(private val context: Context) {
         trafficVerified = false
         verifiedLatencyMs = 0L
         failoverNote = "Connecting\u2026"
+        // Put the notification up immediately, so the user sees the app working even
+        // while the tunnel is still negotiating.
+        TunnelStatusService.startConnecting(
+            context,
+            selectedLocation()?.title ?: "Automatic"
+        )
         val startedAt = System.currentTimeMillis()
         val steps = ArrayList<DiagnosticStep>()
 
@@ -405,6 +433,7 @@ class AppState(private val context: Context) {
             }
 
             val loc = selectedLocation()
+            val hasV6 = deviceHasIpv6()
             val tunnelStart = System.currentTimeMillis()
             val outcome = withContext(Dispatchers.IO) {
                 FailoverEngine.run(
@@ -414,7 +443,10 @@ class AppState(private val context: Context) {
                     fixedMtu = store.mtu,
                     buildProfile = { endpoint, transportCfg, mtu ->
                         store.applyPreferences(
-                            WarpApi.profileFrom(reg, endpoint, transportCfg, mtu),
+                            WarpApi.profileFrom(
+                                reg, endpoint, transportCfg, mtu,
+                                routeIpv6 = transportCfg.routeIpv6 && hasV6
+                            ),
                             mtu
                         ).namedFor(loc)
                     },
@@ -422,7 +454,7 @@ class AppState(private val context: Context) {
                     disconnect = { runCatching { TunnelController.disconnect(context) } },
                     verify = verifyFn,
                     maxAttempts = if (cfg.autoFailover) 24 else 1,
-                    budgetMs = 75_000,
+                    budgetMs = 100_000,
                     latencies = probeResults,
                     onAttempt = { attempt ->
                         collected.add(attempt)
@@ -507,7 +539,7 @@ class AppState(private val context: Context) {
             } else {
                 error = outcome.error
                 state = TunnelState.ERROR
-                TunnelNotification.cancel(context)
+                TunnelStatusService.stop(context)
                 diagnostics = DiagnosticReport(
                     steps = steps,
                     failureKind = outcome.failureKind.name,
@@ -536,7 +568,7 @@ class AppState(private val context: Context) {
             stopPolling()
             stopWatchdog()
             stopNotification()
-            TunnelNotification.cancel(context)
+            TunnelStatusService.stop(context)
             if (started > 0) {
                 val rec = SessionRecord(
                     profileName = activeProfile?.name ?: "Aether Auto",
@@ -588,17 +620,26 @@ class AppState(private val context: Context) {
     /** Keeps the ongoing notification's numbers in step with the session. */
     private fun startNotification(scope: CoroutineScope) {
         stopNotification()
+        // The service is started the moment the tunnel is up, so the notification is
+        // already on screen before the first stats poll.
+        TunnelStatusService.update(
+            context = context,
+            connected = true,
+            server = activeProfile?.serverTitle ?: "Automatic",
+            since = connectedAt,
+            down = formatSpeed(stats.downBps),
+            up = formatSpeed(stats.upBps)
+        )
         notifyJob = scope.launch {
             while (true) {
                 val s = stats
-                val elapsed = if (connectedAt > 0) System.currentTimeMillis() - connectedAt else 0L
-                TunnelNotification.update(
+                TunnelStatusService.update(
                     context = context,
                     connected = state == TunnelState.CONNECTED,
-                    durationLabel = formatClock(elapsed),
-                    downLabel = formatSpeed(s.downBps),
-                    upLabel = formatSpeed(s.upBps),
-                    serverLabel = activeProfile?.serverTitle ?: "Automatic"
+                    server = activeProfile?.serverTitle ?: "Automatic",
+                    since = connectedAt,
+                    down = formatSpeed(s.downBps),
+                    up = formatSpeed(s.upBps)
                 )
                 delay(2000)
             }

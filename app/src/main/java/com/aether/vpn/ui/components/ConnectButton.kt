@@ -40,36 +40,36 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aether.vpn.core.TunnelState
-import com.aether.vpn.ui.theme.Cyan
-import com.aether.vpn.ui.theme.Indigo
-import com.aether.vpn.ui.theme.Mint
+import com.aether.vpn.ui.theme.Aurora
+import com.aether.vpn.ui.theme.AuroraSoft
+import com.aether.vpn.ui.theme.Emerald
+import com.aether.vpn.ui.theme.Ink
 import com.aether.vpn.ui.theme.TextPrimary
-import com.aether.vpn.ui.theme.TextSecondary
-import com.aether.vpn.ui.theme.Violet
+import com.aether.vpn.ui.theme.TextTertiary
 import kotlin.math.cos
 import kotlin.math.sin
 
 /**
  * The app's signature control: an oversized circular power button.
  *
- * Idle       — slow breathing glow rings, cyan→violet gradient core, faint orbit dots.
- * Connecting — the conic ring spins fast, core dims, orbit dots accelerate.
- * Connected  — mint core, rotating conic ring, tighter breathing, brighter orbit.
+ * Idle       — slow breathing halo, aurora core, three faint orbit dots.
+ * Connecting — the conic ring spins fast, the halo tightens.
+ * Connected  — emerald core, a rotating conic ring, brighter orbit.
  *
- * Everything is drawn from the real [state]; nothing animates as if connected when it
- * is not.
+ * Every animation is driven from the real [state]; nothing animates as if connected
+ * when it is not.
  */
 @Composable
 fun ConnectButton(
     state: TunnelState,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    size: Int = 252
+    size: Int = 248
 ) {
     val connected = state == TunnelState.CONNECTED
     val busy = state == TunnelState.CONNECTING || state == TunnelState.DISCONNECTING
-    val accent = if (connected) Mint else Cyan
-    val accent2 = if (connected) Cyan else Violet
+    val accent = if (connected) Emerald else Aurora
+    val accent2 = if (connected) Aurora else AuroraSoft
 
     val transition = rememberInfiniteTransition(label = "connect")
 
@@ -77,7 +77,7 @@ fun ConnectButton(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(if (connected) 2400 else 3800, easing = LinearEasing),
+            animation = tween(if (connected) 2600 else 4200, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "breathe"
@@ -87,7 +87,7 @@ fun ConnectButton(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(if (busy) 900 else if (connected) 3400 else 10000, easing = LinearEasing),
+            animation = tween(if (busy) 850 else if (connected) 3600 else 12000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "spin"
@@ -97,7 +97,7 @@ fun ConnectButton(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(if (connected) 7000 else 15000, easing = LinearEasing),
+            animation = tween(if (connected) 8000 else 18000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "orbit"
@@ -109,14 +109,14 @@ fun ConnectButton(
         modifier = modifier.size(size.dp),
         contentAlignment = Alignment.Center
     ) {
-        // ---- Outer breathing glow -----------------------------------------
+        // ---- Breathing halo: four expanding rings --------------------------
         Canvas(Modifier.size(size.dp)) {
             val center = Offset(this.size.width / 2f, this.size.height / 2f)
             val base = this.size.minDimension / 2f
             repeat(4) { i ->
                 val phase = (breathe + i * 0.25f) % 1f
-                val radius = base * (0.64f + phase * 0.36f)
-                val alpha = (1f - phase) * (if (connected) 0.28f else 0.19f)
+                val radius = base * (0.62f + phase * 0.38f)
+                val alpha = (1f - phase) * (if (connected) 0.30f else 0.20f)
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(accent.copy(alpha = alpha), Color.Transparent),
@@ -129,54 +129,53 @@ fun ConnectButton(
             }
         }
 
-        // ---- Orbiting particles -------------------------------------------
+        // ---- Orbit dots ----------------------------------------------------
         Canvas(Modifier.size(size.dp)) {
             val center = Offset(this.size.width / 2f, this.size.height / 2f)
-            val radius = this.size.minDimension / 2f * 0.87f
+            val radius = this.size.minDimension / 2f * 0.88f
             val count = 3
             repeat(count) { i ->
                 val angle = Math.toRadians((orbit + i * (360f / count)).toDouble())
                 val x = center.x + (cos(angle) * radius).toFloat()
                 val y = center.y + (sin(angle) * radius).toFloat()
-                val dotAlpha = if (connected) 0.9f else 0.38f
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(accent.copy(alpha = 0.40f), Color.Transparent),
+                        colors = listOf(accent.copy(alpha = 0.42f), Color.Transparent),
                         center = Offset(x, y),
-                        radius = 10.dp.toPx()
+                        radius = 11.dp.toPx()
                     ),
-                    radius = 10.dp.toPx(),
+                    radius = 11.dp.toPx(),
                     center = Offset(x, y)
                 )
                 drawCircle(
-                    color = accent.copy(alpha = dotAlpha),
-                    radius = 2.4.dp.toPx(),
+                    color = accent.copy(alpha = if (connected) 0.95f else 0.40f),
+                    radius = 2.6.dp.toPx(),
                     center = Offset(x, y)
                 )
             }
         }
 
-        // ---- Rotating conic ring ------------------------------------------
+        // ---- Rotating conic ring -------------------------------------------
         Canvas(
             Modifier
-                .size((size - 22).dp)
+                .size((size - 20).dp)
                 .rotate(spin)
         ) {
-            val stroke = 2.6.dp.toPx()
+            val stroke = 2.8.dp.toPx()
             val inset = stroke / 2f
             val arcSize = Size(this.size.width - stroke, this.size.height - stroke)
             drawArc(
                 brush = Brush.sweepGradient(
                     listOf(
                         Color.Transparent,
-                        accent.copy(alpha = 0.08f),
-                        accent.copy(alpha = 0.90f),
+                        accent.copy(alpha = 0.06f),
+                        accent.copy(alpha = 0.92f),
                         accent2,
                         Color.Transparent
                     )
                 ),
                 startAngle = 0f,
-                sweepAngle = 290f,
+                sweepAngle = 285f,
                 useCenter = false,
                 topLeft = Offset(inset, inset),
                 size = arcSize,
@@ -184,29 +183,29 @@ fun ConnectButton(
             )
         }
 
-        // ---- Static inner ring --------------------------------------------
+        // ---- Static inner ring ---------------------------------------------
         Box(
             Modifier
-                .size((size - 22).dp)
+                .size((size - 20).dp)
                 .clip(CircleShape)
-                .border(1.dp, Color.White.copy(alpha = 0.06f), CircleShape)
+                .border(1.dp, Color.White.copy(alpha = 0.05f), CircleShape)
         )
 
-        // ---- Core ---------------------------------------------------------
+        // ---- Core ----------------------------------------------------------
         Box(
             modifier = Modifier
-                .size((size - 56).dp)
-                .scale(1f + breathe * 0.015f)
+                .size((size - 54).dp)
+                .scale(1f + breathe * 0.014f)
                 .clip(CircleShape)
                 .background(
                     Brush.linearGradient(
                         listOf(
-                            accent.copy(alpha = if (connected) 0.28f else 0.19f),
-                            accent2.copy(alpha = if (connected) 0.22f else 0.16f)
+                            accent.copy(alpha = if (connected) 0.30f else 0.20f),
+                            accent2.copy(alpha = if (connected) 0.20f else 0.14f)
                         )
                     )
                 )
-                .border(1.dp, accent.copy(alpha = 0.32f), CircleShape)
+                .border(1.dp, accent.copy(alpha = 0.34f), CircleShape)
                 .clickable(
                     interactionSource = interaction,
                     indication = null,
@@ -215,13 +214,14 @@ fun ConnectButton(
                 ),
             contentAlignment = Alignment.Center
         ) {
+            // Glass sheen across the top half of the core.
             Box(
                 Modifier
-                    .size((size - 56).dp)
+                    .size((size - 54).dp)
                     .clip(CircleShape)
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color.White.copy(alpha = 0.06f), Color.Transparent)
+                            listOf(Color.White.copy(alpha = 0.07f), Color.Transparent)
                         )
                     )
             )
@@ -229,10 +229,10 @@ fun ConnectButton(
                 Icon(
                     imageVector = Icons.Rounded.PowerSettingsNew,
                     contentDescription = "Connect",
-                    tint = if (connected) Mint else TextPrimary,
-                    modifier = Modifier.size(50.dp)
+                    tint = if (connected) Emerald else TextPrimary,
+                    modifier = Modifier.size(48.dp)
                 )
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(11.dp))
                 Text(
                     text = when (state) {
                         TunnelState.CONNECTED -> "CONNECTED"
@@ -242,9 +242,9 @@ fun ConnectButton(
                         else -> "TAP TO CONNECT"
                     },
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (connected) Mint else TextSecondary,
+                    color = if (connected) Emerald else TextTertiary,
                     fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.7.sp
+                    letterSpacing = 1.8.sp
                 )
             }
         }

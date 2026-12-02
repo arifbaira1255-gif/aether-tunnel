@@ -14,46 +14,62 @@ import androidx.compose.ui.unit.sp
 import com.aether.vpn.R
 
 // ============================================================================
-//  Palette
+//  AETHER — "Obsidian & Aurora"
 //
-//  A four-step ink ramp so surfaces can stack without a single border, and a
-//  text ramp that is warm-neutral rather than pure grey — that is what reads as
-//  expensive instead of as a developer default.
+//  The palette is deliberately narrow: one deep obsidian ramp for surfaces, one
+//  aurora accent family (teal -> emerald) for state, and a warm platinum text
+//  ramp. A single accent used consistently is what separates a considered
+//  product from a rainbow of gradients; the aurora only appears where it means
+//  something (connected, active, live).
 // ============================================================================
 
-val Ink        = Color(0xFF05060D)
-val InkSoft    = Color(0xFF090B16)
-val Surface1   = Color(0xFF0D1020)
-val Surface2   = Color(0xFF141830)
-val Surface3   = Color(0xFF1B2040)
-val Surface4   = Color(0xFF232A50)
+// ---- Obsidian surface ramp (each step is a real elevation) -----------------
+val Ink        = Color(0xFF04060A)
+val InkSoft    = Color(0xFF070A12)
+val Surface1   = Color(0xFF0B0F1A)
+val Surface2   = Color(0xFF111725)
+val Surface3   = Color(0xFF18202F)
+val Surface4   = Color(0xFF212B3D)
 
-val Hairline       = Color(0x12FFFFFF)
-val HairlineStrong = Color(0x26FFFFFF)
-val HairlineTop    = Color(0x40FFFFFF)
+// ---- Hairlines: light catching an edge, never a drawn border ---------------
+val Hairline       = Color(0x0FFFFFFF)
+val HairlineStrong = Color(0x1FFFFFFF)
+val HairlineTop    = Color(0x33FFFFFF)
 
-// Signature accents
-val Cyan       = Color(0xFF45E3F2)
-val CyanDeep   = Color(0xFF0FA5C2)
+// ---- Aurora accent family --------------------------------------------------
+val Aurora     = Color(0xFF2FE6C8)   // primary — the "protected" signal
+val AuroraDeep = Color(0xFF0E9E8A)
+val AuroraSoft = Color(0xFF7CF2DE)
+val Emerald    = Color(0xFF3DDC97)
+val EmeraldDeep= Color(0xFF12A06B)
+val Lime       = Color(0xFFB6F36B)
+
+// ---- Supporting hues, used sparingly --------------------------------------
+val Sky        = Color(0xFF5AA9FF)
 val Indigo     = Color(0xFF6C7BFF)
 val Violet     = Color(0xFF9B6BFF)
-val VioletDeep = Color(0xFF5B2FD1)
-val Mint       = Color(0xFF34E5A4)
-val MintDeep   = Color(0xFF0BA97A)
 val Amber      = Color(0xFFFFC46B)
 val Rose       = Color(0xFFFF5F7E)
-val Sky        = Color(0xFF5AA9FF)
-val Platinum   = Color(0xFFE8ECF8)
+val Platinum   = Color(0xFFE9EDF6)
 
-val TextPrimary   = Color(0xFFF7F8FD)
-val TextSecondary = Color(0xFFA6AECF)
-val TextTertiary  = Color(0xFF6E7699)
-val TextFaint     = Color(0xFF4A5170)
+// ---- Text ramp: warm-neutral, never pure grey ------------------------------
+val TextPrimary   = Color(0xFFF6F8FC)
+val TextSecondary = Color(0xFFA3ADC4)
+val TextTertiary  = Color(0xFF6B7690)
+val TextFaint     = Color(0xFF454E63)
 
-val BrandGradient     = listOf(Cyan, Indigo, Violet)
-val ConnectedGradient = listOf(Mint, Cyan)
+// ---- Back-compat aliases (older screens import these names) ----------------
+val Cyan       = Aurora
+val CyanDeep   = AuroraDeep
+val Mint       = Emerald
+val MintDeep   = EmeraldDeep
+
+// ---- Gradients -------------------------------------------------------------
+val BrandGradient     = listOf(Aurora, Emerald)
+val ConnectedGradient = listOf(Emerald, Aurora)
 val WarmGradient      = listOf(Amber, Rose)
 val PlatinumGradient  = listOf(Color(0xFFFFFFFF), Color(0xFFB9C2E0))
+val AuroraGradient    = listOf(AuroraSoft, Aurora, Emerald)
 
 // ============================================================================
 //  Geometry — one scale, used everywhere, so nothing looks hand-placed.
@@ -79,7 +95,7 @@ object Space {
 }
 
 // ============================================================================
-//  Type — Inter, with a tight display ramp and generous body leading.
+//  Type — Inter, tight display ramp, generous body leading.
 // ============================================================================
 
 val Inter = FontFamily(
@@ -93,19 +109,19 @@ val Inter = FontFamily(
 private val AppTypography = Typography(
     displayLarge = TextStyle(
         fontFamily = Inter, fontWeight = FontWeight.ExtraBold,
-        fontSize = 56.sp, letterSpacing = (-2.4).sp, lineHeight = 58.sp
+        fontSize = 58.sp, letterSpacing = (-2.6).sp, lineHeight = 60.sp
     ),
     displayMedium = TextStyle(
         fontFamily = Inter, fontWeight = FontWeight.Bold,
-        fontSize = 40.sp, letterSpacing = (-1.4).sp, lineHeight = 44.sp
+        fontSize = 42.sp, letterSpacing = (-1.6).sp, lineHeight = 46.sp
     ),
     displaySmall = TextStyle(
         fontFamily = Inter, fontWeight = FontWeight.Bold,
-        fontSize = 31.sp, letterSpacing = (-0.9).sp, lineHeight = 35.sp
+        fontSize = 32.sp, letterSpacing = (-1.0).sp, lineHeight = 36.sp
     ),
     headlineLarge = TextStyle(
         fontFamily = Inter, fontWeight = FontWeight.Bold,
-        fontSize = 28.sp, letterSpacing = (-0.8).sp, lineHeight = 33.sp
+        fontSize = 29.sp, letterSpacing = (-0.9).sp, lineHeight = 34.sp
     ),
     headlineMedium = TextStyle(
         fontFamily = Inter, fontWeight = FontWeight.SemiBold,
@@ -150,13 +166,13 @@ private val AppTypography = Typography(
 )
 
 private val AppColors = darkColorScheme(
-    primary = Cyan,
+    primary = Aurora,
     onPrimary = Ink,
-    primaryContainer = CyanDeep,
-    secondary = Violet,
-    onSecondary = Color.White,
-    secondaryContainer = VioletDeep,
-    tertiary = Mint,
+    primaryContainer = AuroraDeep,
+    secondary = Emerald,
+    onSecondary = Ink,
+    secondaryContainer = EmeraldDeep,
+    tertiary = Sky,
     background = Ink,
     onBackground = TextPrimary,
     surface = Surface1,
