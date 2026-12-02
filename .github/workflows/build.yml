@@ -47,7 +47,22 @@ jobs:
           keytool -list -v -keystore keystore/release.jks -storepass aethertunnel | grep "SHA256:" || true
 
       - name: Build release APK
-        run: gradle :app:assembleRelease --no-daemon --stacktrace
+        run: |
+          set +e
+          gradle :app:assembleRelease --no-daemon --stacktrace > /tmp/build.log 2>&1
+          STATUS=$?
+          grep -E "^e: |error:|FAILURE|What went wrong|Execution failed|Caused by" /tmp/build.log | head -100 || true
+          if [ $STATUS -ne 0 ]; then
+            echo "=== BUILD FAILED — publishing compiler diagnostics ==="
+            mkdir -p ci
+            { echo "run: $GITHUB_RUN_ID"; grep -E "^e: |error:|What went wrong|Execution failed|Caused by|> Task .*FAILED" /tmp/build.log | head -100; } > ci/last-build-error.txt
+            git config user.email ci@aether.dev
+            git config user.name "Aether CI"
+            git add ci/last-build-error.txt
+            git commit -q -m "ci: build error for run $GITHUB_RUN_ID" || true
+            git push origin HEAD:main || true
+            exit 1
+          fi
 
       - name: Build debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
