@@ -51,16 +51,19 @@ jobs:
           set +e
           gradle :app:assembleRelease --no-daemon --stacktrace > /tmp/build.log 2>&1
           STATUS=$?
-          grep -E "^e: |error:|FAILURE|What went wrong|Execution failed|Caused by" /tmp/build.log | head -100 || true
           if [ $STATUS -ne 0 ]; then
-            echo "=== BUILD FAILED — publishing compiler diagnostics ==="
-            mkdir -p ci
-            { echo "run: $GITHUB_RUN_ID"; grep -E "^e: |error:|What went wrong|Execution failed|Caused by|> Task .*FAILED" /tmp/build.log | head -100; } > ci/last-build-error.txt
-            git config user.email ci@aether.dev
-            git config user.name "Aether CI"
-            git add ci/last-build-error.txt
-            git commit -q -m "ci: build error for run $GITHUB_RUN_ID" || true
-            git push origin HEAD:main || true
+            echo "Build failed with exit $STATUS"
+            # Surface the compiler errors as check-run annotations. The Actions log
+            # download needs admin rights on a repo we do not own, so an annotation is
+            # the only channel that can actually be read back.
+            grep -E "^e: " /tmp/build.log | head -25 | while IFS= read -r line; do
+              echo "::error file=app/src/main/java/com/aether/vpn/App.kt::${line}"
+            done
+            grep -E "What went wrong|Execution failed for task|Caused by:" /tmp/build.log | head -8 | while IFS= read -r line; do
+              echo "::error file=app/build.gradle.kts::${line}"
+            done
+            echo "--- raw first errors ---"
+            grep -E "^e: " /tmp/build.log | head -25
             exit 1
           fi
 
