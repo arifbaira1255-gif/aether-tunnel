@@ -259,8 +259,25 @@ object WarpApi {
             hostHeader = sni,
             payload = payload,
             sniId = transport.sniId,
-            payloadId = transport.payloadId
+            payloadId = transport.payloadId,
+            reserved = decodeReserved(reg.clientId)
         )
+    }
+
+    /**
+     * Turns WARP's `client_id` into the three header bytes the tunnel must send.
+     *
+     * `client_id` is a 4-character base64 string (e.g. "qswf") that decodes to exactly
+     * three bytes. Anything unexpected yields an empty list, which makes the peer send
+     * zeroes - the old, broken behaviour - rather than throwing and blocking connect.
+     */
+    fun decodeReserved(clientId: String): List<Int> {
+        if (clientId.isBlank()) return emptyList()
+        return runCatching {
+            val padded = clientId + "=".repeat((4 - clientId.length % 4) % 4)
+            val bytes = android.util.Base64.decode(padded, android.util.Base64.DEFAULT)
+            if (bytes.size == 3) bytes.map { it.toInt() and 0xFF } else emptyList()
+        }.getOrDefault(emptyList())
     }
 
     private fun isoNow(): String {

@@ -6,13 +6,14 @@ plugins {
 android {
     namespace = "com.aether.vpn"
     compileSdk = 34
+    ndkVersion = "26.1.10909125"
 
     defaultConfig {
         applicationId = "com.aether.vpn"
         minSdk = 24
         targetSdk = 34
-        versionCode = 10
-        versionName = "1.6.0"
+        versionCode = 11
+        versionName = "1.7.0"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -69,8 +70,16 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.animation:animation")
 
-    // Real userspace WireGuard tunnel (Go implementation + Android VpnService glue)
-    implementation("com.wireguard.android:tunnel:1.0.20230706")
+    // Real userspace WireGuard tunnel, built from source with the WARP patch.
+    //
+    // The published AAR cannot talk to Cloudflare WARP: upstream wireguard-go always
+    // sends zeroes in the 3 header bytes that follow the message type, while WARP reads
+    // its 24-bit client id out of exactly those bytes and silently drops any packet
+    // whose value does not match the registered device. That is why the tunnel used to
+    // come up, show "connected", and carry no traffic. The :wg-tunnel module vendors a
+    // patched wireguard-go that accepts a `reserved=` UAPI key and writes it into every
+    // handshake and transport header.
+    implementation(project(":wg-tunnel"))
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

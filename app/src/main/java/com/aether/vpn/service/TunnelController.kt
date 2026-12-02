@@ -113,6 +113,12 @@ object TunnelController {
             .setEndpoint(InetEndpoint.parse("${profile.endpointHost}:${profile.endpointPort}"))
             .setPersistentKeepalive(profile.persistentKeepalive)
         profile.allowedIps.forEach { peerBuilder.addAllowedIp(InetNetwork.parse(it)) }
+        // WARP's client id. Without these three bytes the edge drops every handshake
+        // and the tunnel carries nothing, which is exactly the "connected but no
+        // internet" symptom this build fixes.
+        if (profile.reserved.size == 3) {
+            peerBuilder.setReserved(profile.reserved.map { it.toByte() }.toByteArray())
+        }
         val peer = peerBuilder.build()
 
         return Config.Builder()

@@ -30,6 +30,19 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      # The :wg-tunnel module compiles libwg-go.so from vendored Go source, so the
+      # Android NDK has to be present. The stock WireGuard AAR ships a prebuilt
+      # library that cannot set WARP's reserved bytes, which is why the tunnel used to
+      # connect and then carry no traffic.
+      - name: Set up Android NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK
+        run: |
+          yes | sdkmanager --install "ndk;26.1.10909125" > /dev/null 2>&1 || true
+          echo "NDK_HOME=$ANDROID_HOME/ndk/26.1.10909125" >> $GITHUB_ENV
+          ls "$ANDROID_HOME/ndk" || true
+
       - name: Fetch Inter fonts
         run: |
           mkdir -p app/src/main/res/font
@@ -103,6 +116,55 @@ jobs:
             fi
           done
           echo "OK: release APK signed with the committed keystore (stable across builds)"
+
+      # The whole point of this build is the patched tunnel engine. Prove it is really
+      # inside the APK: the `reserved` UAPI key must be in the native library, and the
+      # library must be 16 KB page aligned or Android 15+ refuses to load it.
+      - name: Verify patched tunnel engine is in the APK
+        run: |
+          set -e
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          echo "APK: $APK"
+          rm -rf /tmp/apkcheck && mkdir -p /tmp/apkcheck
+          unzip -o -q "$APK" 'lib/*' -d /tmp/apkcheck
+
+          echo "--- native libraries ---"
+          find /tmp/apkcheck/lib -name '*.so' | sort
+
+          SO=/tmp/apkcheck/lib/arm64-v8a/libwg-go.so
+          if [ ! -f "$SO" ]; then
+            echo "::error::libwg-go.so is missing from the APK"
+            exit 1
+          fi
+
+          echo "--- WARP reserved support ---"
+          if ! grep -aq 'reserved' "$SO"; then
+            echo "::error::libwg-go.so does not contain the WARP reserved patch"
+            exit 1
+          fi
+          echo "OK: reserved key present in libwg-go.so"
+
+          echo "--- 16 KB page alignment ---"
+          python3 - "$SO" <<'PYEOF'
+          import struct, sys
+          d = open(sys.argv[1], "rb").read()
+          assert d[:4] == b"\x7fELF", "not an ELF"
+          o = struct.unpack_from("<Q", d, 32)[0]
+          n = struct.unpack_from("<H", d, 56)[0]
+          es = struct.unpack_from("<H", d, 54)[0]
+          segs = []
+          for i in range(n):
+              p = o + i * es
+              if struct.unpack_from("<I", d, p)[0] == 1:
+                  segs.append((struct.unpack_from("<Q", d, p + 8)[0],
+                               struct.unpack_from("<Q", d, p + 48)[0]))
+          print("LOAD segments:", [(hex(x), hex(a)) for x, a in segs])
+          bad = [s for s in segs if s[1] < 0x4000 or s[0] % 0x4000 != 0]
+          if bad:
+              print("::error::libwg-go.so is not 16 KB page aligned; Android 15+ will refuse to load it")
+              sys.exit(1)
+          print("OK: 16 KB page aligned")
+          PYEOF
 
       - name: Collect APKs
         run: |

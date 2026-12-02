@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "AetherTunnel"
 include(":app")
+include(":wg-tunnel")

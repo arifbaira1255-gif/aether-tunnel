@@ -25,7 +25,17 @@ data class TunnelProfile(
     val payloadId: String? = null,
     val isCustom: Boolean = false,
     /** Which [Location] this profile came from, so the UI can name it. */
-    val locationId: String = Locations.AUTO_ID
+    val locationId: String = Locations.AUTO_ID,
+    /**
+     * Cloudflare WARP's 24-bit client id, as the three bytes that go into the header
+     * of every packet this peer sends.
+     *
+     * Stock WireGuard leaves those three bytes at zero and ignores them on receive.
+     * WARP reuses them to identify which registered device a packet belongs to, and
+     * drops anything whose value does not match. Sending zeroes is why the tunnel used
+     * to come up, report "connected", and carry no traffic at all.
+     */
+    val reserved: List<Int> = emptyList()
 ) {
     enum class Tier { FREE, PREMIUM }
 
