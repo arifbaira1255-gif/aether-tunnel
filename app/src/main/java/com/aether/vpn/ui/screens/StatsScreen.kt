@@ -42,14 +42,14 @@ import com.aether.vpn.ui.components.SectionLabel
 import com.aether.vpn.ui.components.StatTile
 import com.aether.vpn.ui.components.formatBytes
 import com.aether.vpn.ui.components.formatDuration
-import com.aether.vpn.ui.theme.Cyan
+import com.aether.vpn.ui.theme.Aurora
 import com.aether.vpn.ui.theme.Indigo
-import com.aether.vpn.ui.theme.Mint
+import com.aether.vpn.ui.theme.Emerald
 import com.aether.vpn.ui.theme.TextFaint
 import com.aether.vpn.ui.theme.TextPrimary
 import com.aether.vpn.ui.theme.TextSecondary
 import com.aether.vpn.ui.theme.TextTertiary
-import com.aether.vpn.ui.theme.Violet
+import com.aether.vpn.ui.theme.Sky
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -83,9 +83,9 @@ fun StatsScreen(app: AppState) {
         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // ---- Hero totals ------------------------------------------------
             item {
-                GradientBorderCard(Modifier.fillMaxWidth(), colors = listOf(Cyan, Indigo, Violet)) {
+                GradientBorderCard(Modifier.fillMaxWidth(), colors = listOf(Aurora, Indigo, Sky)) {
                     Column(Modifier.padding(20.dp)) {
-                        SectionLabel("Lifetime data", accent = Cyan)
+                        SectionLabel("Lifetime data", accent = Aurora)
                         Spacer(Modifier.height(10.dp))
                         Text(
                             formatBytes(rx + tx),
@@ -99,9 +99,9 @@ fun StatsScreen(app: AppState) {
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            IconStat(Icons.Rounded.Download, "Downloaded", formatBytes(rx), Cyan)
-                            IconStat(Icons.Rounded.Upload, "Uploaded", formatBytes(tx), Violet)
-                            IconStat(Icons.Rounded.Schedule, "Connected", formatDuration(totalMs), Mint)
+                            IconStat(Icons.Rounded.Download, "Downloaded", formatBytes(rx), Aurora)
+                            IconStat(Icons.Rounded.Upload, "Uploaded", formatBytes(tx), Sky)
+                            IconStat(Icons.Rounded.Schedule, "Connected", formatDuration(totalMs), Emerald)
                         }
                     }
                 }
@@ -114,14 +114,14 @@ fun StatsScreen(app: AppState) {
                         "Sessions",
                         sessions.size.toString(),
                         Modifier.weight(1f),
-                        accent = Cyan
+                        accent = Aurora
                     )
                     StatTile(
                         "Avg session",
                         if (sessions.isEmpty()) "—"
                         else formatDuration(totalMs / sessions.size),
                         Modifier.weight(1f),
-                        accent = Violet
+                        accent = Sky
                     )
                 }
             }
@@ -131,7 +131,7 @@ fun StatsScreen(app: AppState) {
                 item {
                     GlassCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(18.dp)) {
-                            SectionLabel("Top servers", accent = Mint)
+                            SectionLabel("Top servers", accent = Emerald)
                             Spacer(Modifier.height(14.dp))
                             byEndpoint.forEach { (endpoint, bytes) ->
                                 Column(Modifier.padding(bottom = 12.dp)) {
@@ -168,7 +168,7 @@ fun StatsScreen(app: AppState) {
                                                 .height(4.dp)
                                                 .clip(CircleShape)
                                                 .background(
-                                                    Brush.horizontalGradient(listOf(Cyan, Violet))
+                                                    Brush.horizontalGradient(listOf(Aurora, Sky))
                                                 )
                                         )
                                     }
@@ -182,7 +182,7 @@ fun StatsScreen(app: AppState) {
             // ---- History ----------------------------------------------------
             item {
                 Spacer(Modifier.height(4.dp))
-                SectionLabel("Session history", accent = Violet)
+                SectionLabel("Session history", accent = Sky)
             }
 
             if (sessions.isEmpty()) {
@@ -244,7 +244,7 @@ private fun SessionRow(s: SessionRecord) {
                 Modifier
                     .size(36.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Cyan.copy(alpha = 0.10f)),
+                    .background(Aurora.copy(alpha = 0.10f)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -271,7 +271,7 @@ private fun SessionRow(s: SessionRecord) {
                 Text(
                     formatDuration(s.durationMs),
                     style = MaterialTheme.typography.titleMedium,
-                    color = Mint,
+                    color = Emerald,
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(Modifier.height(3.dp))

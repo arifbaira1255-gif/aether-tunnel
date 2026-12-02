@@ -59,10 +59,15 @@ val TextTertiary  = Color(0xFF6B7690)
 val TextFaint     = Color(0xFF454E63)
 
 // ---- Back-compat aliases (older screens import these names) ----------------
+// These keep the older screens compiling while the palette is unified on the
+// aurora family. They are real colours, not placeholders: each maps onto a hue
+// that is actually used in the new design.
 val Cyan       = Aurora
 val CyanDeep   = AuroraDeep
 val Mint       = Emerald
 val MintDeep   = EmeraldDeep
+val Violet     = Sky
+val Indigo     = Sky
 
 // ---- Gradients -------------------------------------------------------------
 val BrandGradient     = listOf(Aurora, Emerald)

@@ -49,13 +49,13 @@ import com.aether.vpn.ui.components.Pill
 import com.aether.vpn.ui.components.ScreenHeader
 import com.aether.vpn.ui.components.SectionLabel
 import com.aether.vpn.ui.components.clickableNoRipple
-import com.aether.vpn.ui.theme.Cyan
-import com.aether.vpn.ui.theme.Mint
+import com.aether.vpn.ui.theme.Aurora
+import com.aether.vpn.ui.theme.Emerald
 import com.aether.vpn.ui.theme.TextFaint
 import com.aether.vpn.ui.theme.TextPrimary
 import com.aether.vpn.ui.theme.TextSecondary
 import com.aether.vpn.ui.theme.TextTertiary
-import com.aether.vpn.ui.theme.Violet
+import com.aether.vpn.ui.theme.Sky
 
 /**
  * Settings - only the things a person actually decides.
@@ -81,17 +81,17 @@ fun SettingsScreen(app: AppState) {
         Spacer(Modifier.height(12.dp))
 
         ScreenHeader(
-            eyebrow = "Aether Tunnel 1.4.0",
+            eyebrow = "Aether Tunnel 1.6.0",
             title = "Settings",
             trailing = {
-                Pill(text = "Protected", color = Mint, filled = true)
+                Pill(text = "Protected", color = Emerald, filled = true)
             }
         )
 
         Spacer(Modifier.height(18.dp))
 
         // ---- Protection status ---------------------------------------------
-        GlassCard(Modifier.fillMaxWidth(), accent = Cyan) {
+        GlassCard(Modifier.fillMaxWidth(), accent = Aurora) {
             Column(Modifier.padding(18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -100,13 +100,13 @@ fun SettingsScreen(app: AppState) {
                             .clip(RoundedCornerShape(14.dp))
                             .background(
                                 Brush.linearGradient(
-                                    listOf(Cyan.copy(alpha = 0.26f), Violet.copy(alpha = 0.20f))
+                                    listOf(Aurora.copy(alpha = 0.26f), Sky.copy(alpha = 0.20f))
                                 )
                             )
-                            .border(1.dp, Cyan.copy(alpha = 0.30f), RoundedCornerShape(14.dp)),
+                            .border(1.dp, Aurora.copy(alpha = 0.30f), RoundedCornerShape(14.dp)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.Shield, null, tint = Cyan, modifier = Modifier.size(21.dp))
+                        Icon(Icons.Rounded.Shield, null, tint = Aurora, modifier = Modifier.size(21.dp))
                     }
                     Spacer(Modifier.width(13.dp))
                     Column(Modifier.weight(1f)) {
@@ -123,7 +123,7 @@ fun SettingsScreen(app: AppState) {
                             color = TextTertiary
                         )
                     }
-                    Icon(Icons.Rounded.CheckCircle, null, tint = Mint, modifier = Modifier.size(19.dp))
+                    Icon(Icons.Rounded.CheckCircle, null, tint = Emerald, modifier = Modifier.size(19.dp))
                 }
             }
         }
@@ -142,7 +142,7 @@ fun SettingsScreen(app: AppState) {
                     title = "Connect on launch",
                     subtitle = "Start the tunnel as soon as the app opens",
                     checked = autoConnect,
-                    accent = Cyan
+                    accent = Aurora
                 ) { autoConnect = it; store.autoConnect = it }
 
                 HairlineDivider()
@@ -152,7 +152,7 @@ fun SettingsScreen(app: AppState) {
                     title = "Kill switch",
                     subtitle = "Block all traffic if the tunnel drops",
                     checked = killSwitch,
-                    accent = Violet
+                    accent = Sky
                 ) { killSwitch = it; store.killSwitch = it }
             }
         }
@@ -200,7 +200,7 @@ fun SettingsScreen(app: AppState) {
 
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                KeyValueRow("Version", "1.4.0")
+                KeyValueRow("Version", "1.6.0")
                 HairlineDivider()
                 KeyValueRow("Protocol", "WireGuard (userspace)")
                 HairlineDivider()

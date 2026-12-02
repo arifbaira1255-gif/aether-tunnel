@@ -52,8 +52,8 @@ import com.aether.vpn.ui.components.GlassCard
 import com.aether.vpn.ui.components.ScreenHeader
 import com.aether.vpn.ui.components.clickableNoRipple
 import com.aether.vpn.ui.theme.Amber
-import com.aether.vpn.ui.theme.Cyan
-import com.aether.vpn.ui.theme.Mint
+import com.aether.vpn.ui.theme.Aurora
+import com.aether.vpn.ui.theme.Emerald
 import com.aether.vpn.ui.theme.TextFaint
 import com.aether.vpn.ui.theme.TextPrimary
 import com.aether.vpn.ui.theme.TextSecondary
@@ -100,8 +100,8 @@ fun ServerListScreen(app: AppState, onPick: (Location) -> Unit) {
                 Box(
                     Modifier
                         .clip(CircleShape)
-                        .background(Cyan.copy(alpha = 0.12f))
-                        .border(1.dp, Cyan.copy(alpha = 0.30f), CircleShape)
+                        .background(Aurora.copy(alpha = 0.12f))
+                        .border(1.dp, Aurora.copy(alpha = 0.30f), CircleShape)
                         .clickableNoRipple { app.probeAll(scope) }
                         .padding(horizontal = 13.dp, vertical = 7.dp)
                 ) {
@@ -110,16 +110,16 @@ fun ServerListScreen(app: AppState, onPick: (Location) -> Unit) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(11.dp),
                                 strokeWidth = 1.5.dp,
-                                color = Cyan
+                                color = Aurora
                             )
                         } else {
-                            Icon(Icons.Rounded.Bolt, null, tint = Cyan, modifier = Modifier.size(13.dp))
+                            Icon(Icons.Rounded.Bolt, null, tint = Aurora, modifier = Modifier.size(13.dp))
                         }
                         Spacer(Modifier.width(6.dp))
                         Text(
                             if (app.probing) "Testing" else "Test all",
                             style = MaterialTheme.typography.labelLarge,
-                            color = Cyan
+                            color = Aurora
                         )
                     }
                 }
@@ -152,7 +152,7 @@ fun ServerListScreen(app: AppState, onPick: (Location) -> Unit) {
                     value = query,
                     onValueChange = { query = it },
                     textStyle = MaterialTheme.typography.bodyMedium.copy(color = TextPrimary),
-                    cursorBrush = SolidColor(Cyan),
+                    cursorBrush = SolidColor(Aurora),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -163,7 +163,7 @@ fun ServerListScreen(app: AppState, onPick: (Location) -> Unit) {
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("All", "Europe", "Asia", "Americas", "Favourites").forEach { f ->
-                Chip(f, filter == f, accent = Cyan) { filter = f }
+                Chip(f, filter == f, accent = Aurora) { filter = f }
             }
         }
 
@@ -206,7 +206,7 @@ private fun LocationRow(
     onClick: () -> Unit
 ) {
     val accent = when {
-        selected -> Cyan
+        selected -> Aurora
         else -> TextFaint
     }
 
@@ -215,7 +215,7 @@ private fun LocationRow(
             .fillMaxWidth()
             .clickableNoRipple(onClick),
         corner = 18,
-        accent = if (selected) Cyan else null
+        accent = if (selected) Aurora else null
     ) {
         Row(
             Modifier
@@ -249,7 +249,7 @@ private fun LocationRow(
                         Spacer(Modifier.width(6.dp))
                         Icon(
                             Icons.Rounded.Check, null,
-                            tint = Cyan,
+                            tint = Aurora,
                             modifier = Modifier.size(13.dp)
                         )
                     }
@@ -269,6 +269,22 @@ private fun LocationRow(
                     strokeWidth = 1.6.dp,
                     color = Amber
                 )
+                Spacer(Modifier.width(8.dp))
+            } else if (selected) {
+                Box(
+                    Modifier
+                        .clip(CircleShape)
+                        .background(Aurora.copy(alpha = 0.14f))
+                        .border(1.dp, Aurora.copy(alpha = 0.30f), CircleShape)
+                        .padding(horizontal = 9.dp, vertical = 3.dp)
+                ) {
+                    Text(
+                        "ACTIVE",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Aurora,
+                        fontSize = 8.sp
+                    )
+                }
                 Spacer(Modifier.width(8.dp))
             }
 
